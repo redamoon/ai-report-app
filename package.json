@@ -1,0 +1,13 @@
+{
+  "name": "ai-report-app",
+  "private": true,
+  "workspaces": ["apps", "services"],
+  "scripts": {
+    "dev": "concurrently \"pnpm --filter services dev\" \"pnpm --filter apps dev\"",
+    "build": "pnpm --filter apps build && pnpm --filter services build"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.0"
+  }
+}
+
