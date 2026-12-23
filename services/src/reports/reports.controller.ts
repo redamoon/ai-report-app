@@ -11,5 +11,3 @@ export class ReportsController {
     return this.reportsService.predictAIReport(dto);
   }
 }
-
-

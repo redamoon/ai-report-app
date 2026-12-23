@@ -4,10 +4,63 @@
   "workspaces": ["apps", "services"],
   "scripts": {
     "dev": "concurrently \"pnpm --filter services dev\" \"pnpm --filter apps dev\"",
-    "build": "pnpm --filter apps build && pnpm --filter services build"
+    "build": "pnpm --filter apps build && pnpm --filter services build",
+    "typecheck": "pnpm --filter apps typecheck && pnpm --filter services typecheck",
+    "lint": "pnpm --filter apps lint && pnpm --filter services lint",
+    "test": "pnpm --filter services test"
   },
   "devDependencies": {
     "concurrently": "^8.2.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "next": "15.5.31",
+      "postcss": "8.5.35",
+      "cross-spawn": "7.1.2",
+      "handlebars": "4.7.10",
+      "proxy-addr": "2.0.8",
+      "shell-quote": "1.12.0",
+      "reflect-metadata": "0.2.2",
+      "sharp": "0.35.6",
+      "qs": "6.17.2",
+      "lodash": "4.18.1",
+      "form-data": "4.0.7",
+      "validator": "13.15.35",
+      "ws": "8.23.4",
+      "jws": "4.0.1",
+      "fast-uri": "3.1.9",
+      "flatted": "3.6.1",
+      "browserslist": "4.30.0",
+      "baseline-browser-mapping": "2.11.46",
+      "postcss-selector-parser": "6.1.6",
+      "terser": "5.51.4",
+      "diff": "4.0.4",
+      "@babel/core": "7.29.21",
+      "uuid": "11.1.1",
+      "ajv@6": "6.15.0",
+      "ajv@8": "8.20.0",
+      "glob@10": "14.0.9",
+      "glob@13": "14.0.9",
+      "minimatch@3": "3.1.5",
+      "minimatch@9": "11.0.22",
+      "minimatch@10": "11.0.22",
+      "minimatch@11": "11.0.22",
+      "brace-expansion@1": "1.1.22",
+      "brace-expansion@2": "2.1.8",
+      "js-yaml@3": "3.15.3",
+      "js-yaml@4": "4.3.3",
+      "semver@6": "6.3.2",
+      "semver@7": "7.8.6",
+      "picomatch@2": "2.3.2",
+      "picomatch@4": "4.0.4"
+    },
+    "onlyBuiltDependencies": [
+      "@nestjs/core",
+      "@prisma/client",
+      "@prisma/engines",
+      "prisma",
+      "sharp",
+      "unrs-resolver"
+    ]
   }
 }
-

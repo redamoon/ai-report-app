@@ -7,9 +7,26 @@ type AIProvider = 'openai' | 'gemini' | 'mock';
 
 @Injectable()
 export class ReportsService {
-  private openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-  private gemini = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || '' });
-  private aiProvider: AIProvider = (process.env.AI_PROVIDER as AIProvider) || 'mock';
+  private openai: OpenAI | null = null;
+  private gemini: GoogleGenAI | null = null;
+  private aiProvider: AIProvider =
+    (process.env.AI_PROVIDER as AIProvider) || 'mock';
+
+  private getOpenAI(): OpenAI {
+    if (!this.openai) {
+      this.openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+    }
+    return this.openai;
+  }
+
+  private getGemini(): GoogleGenAI {
+    if (!this.gemini) {
+      this.gemini = new GoogleGenAI({
+        apiKey: process.env.GEMINI_API_KEY || '',
+      });
+    }
+    return this.gemini;
+  }
 
   /** AIレポート生成のエントリポイント */
   async predictAIReport(dto: PredictReportDto) {
@@ -47,7 +64,7 @@ ${JSON.stringify(dto.forecastData, null, 2)}
 }
 `;
 
-      const completion = await this.openai.chat.completions.create({
+      const completion = await this.getOpenAI().chat.completions.create({
         model: 'gpt-4o-mini',
         messages: [{ role: 'user', content: prompt }],
         response_format: { type: 'json_object' },
@@ -55,7 +72,10 @@ ${JSON.stringify(dto.forecastData, null, 2)}
 
       return JSON.parse(completion.choices[0].message.content || '{}');
     } catch (error: unknown) {
-      console.error('OpenAI API Error:', error instanceof Error ? error.message : error);
+      console.error(
+        'OpenAI API Error:',
+        error instanceof Error ? error.message : error,
+      );
       console.log('🔄 Falling back to mock data');
       return this.generateMockData(dto);
     }
@@ -85,15 +105,15 @@ ${JSON.stringify(dto.forecastData, null, 2)}
   "insights": string[],
   "predictedValues": [{ "month": string, "value": number }]
 }
-`
-            }
-          ]
-        }
+`,
+            },
+          ],
+        },
       ];
 
-      const response = await this.gemini.models.generateContent({
-        model: "gemini-2.0-flash",
-        contents
+      const response = await this.getGemini().models.generateContent({
+        model: 'gemini-2.0-flash',
+        contents,
       });
 
       const text = response.text ?? '';
@@ -105,7 +125,10 @@ ${JSON.stringify(dto.forecastData, null, 2)}
         throw new Error('Invalid JSON response from Gemini');
       }
     } catch (error: unknown) {
-      console.error('Gemini API Error:', error instanceof Error ? error.message : error);
+      console.error(
+        'Gemini API Error:',
+        error instanceof Error ? error.message : error,
+      );
       console.log('🔄 Falling back to mock data');
       return this.generateMockData(dto);
     }
@@ -113,7 +136,9 @@ ${JSON.stringify(dto.forecastData, null, 2)}
 
   /** モックデータでのレポート生成 */
   private generateMockData(dto: PredictReportDto) {
-    const avgSales = dto.salesData.reduce((sum, item) => sum + item.value, 0) / dto.salesData.length;
+    const avgSales =
+      dto.salesData.reduce((sum, item) => sum + item.value, 0) /
+      dto.salesData.length;
     const lastSales = dto.salesData[dto.salesData.length - 1].value;
     const growthRate = 0.05;
 
@@ -124,10 +149,12 @@ ${JSON.stringify(dto.forecastData, null, 2)}
       const futureDate = new Date(currentDate);
       futureDate.setMonth(currentDate.getMonth() + i);
 
-      const predictedValue = Math.round(lastSales * Math.pow(1 + growthRate, i));
+      const predictedValue = Math.round(
+        lastSales * Math.pow(1 + growthRate, i),
+      );
       predictedValues.push({
         month: futureDate.toISOString().slice(0, 7),
-        value: predictedValue
+        value: predictedValue,
       });
     }
 
@@ -138,9 +165,9 @@ ${JSON.stringify(dto.forecastData, null, 2)}
         `最新売上: ${Math.round(lastSales).toLocaleString()}円`,
         `予測成長率: ${Math.round(growthRate * 100)}%`,
         `季節要因により${dto.monthsAhead}月後には大幅な成長が見込まれる`,
-        `顧客獲得戦略の継続により安定した成長を維持できる`
+        `顧客獲得戦略の継続により安定した成長を維持できる`,
       ],
-      predictedValues
+      predictedValues,
     };
   }
 }
